@@ -1,0 +1,82 @@
+[
+  {
+    "id": "swiggy-accident",
+    "platform": "Swiggy",
+    "name": "On-Duty Accident Cover",
+    "coverage": "₹5,00,000 accidental death & disability",
+    "eligibility": "Active delivery partners with 1+ order in last 30 days",
+    "documents": ["Aadhaar", "Swiggy Partner ID", "FIR (if applicable)", "Medical reports"],
+    "claim_process": "Report within 48 hours via Partner App → Support → Insurance. Claim settled in 15–30 days.",
+    "category": "accident"
+  },
+  {
+    "id": "swiggy-hospicash",
+    "platform": "Swiggy",
+    "name": "Hospicash Benefit",
+    "coverage": "₹1,000/day up to 15 days for hospitalisation",
+    "eligibility": "Partners active for 90+ days",
+    "documents": ["Hospital discharge summary", "Bills", "Partner ID"],
+    "claim_process": "Submit via Partner App within 30 days of discharge.",
+    "category": "health"
+  },
+  {
+    "id": "zomato-accident",
+    "platform": "Zomato",
+    "name": "Zomato Shield Accident Cover",
+    "coverage": "₹10,00,000 accidental death, ₹5,00,000 permanent disability",
+    "eligibility": "Active riders during on-duty hours",
+    "documents": ["Aadhaar", "Rider ID", "FIR", "Medical certificate"],
+    "claim_process": "Auto-notified when on-duty accident is logged. Family can call 1800-XXX-XXXX.",
+    "category": "accident"
+  },
+  {
+    "id": "zomato-medical",
+    "platform": "Zomato",
+    "name": "Medical Assistance Program",
+    "coverage": "Up to ₹50,000 medical emergency support",
+    "eligibility": "Riders with 500+ completed deliveries",
+    "documents": ["Rider ID", "Medical bills", "Prescription"],
+    "claim_process": "Apply through Rider App → Help → Medical Support.",
+    "category": "health"
+  },
+  {
+    "id": "blinkit-accident",
+    "platform": "Blinkit",
+    "name": "Partner Protection Plan",
+    "coverage": "₹7,50,000 on-duty accident cover + ambulance",
+    "eligibility": "All active delivery partners",
+    "documents": ["Partner ID", "Aadhaar", "Medical / FIR"],
+    "claim_process": "Contact Partner Support within 72 hours.",
+    "category": "accident"
+  },
+  {
+    "id": "rapido-accident",
+    "platform": "Rapido",
+    "name": "Captain Shield",
+    "coverage": "₹5,00,000 accidental cover on active rides",
+    "eligibility": "Captains with rides logged in trip history",
+    "documents": ["Captain ID", "FIR", "Aadhaar"],
+    "claim_process": "Raise ticket via Captain App → Insurance Claim.",
+    "category": "accident"
+  },
+  {
+    "id": "uber-injury",
+    "platform": "Uber",
+    "name": "Partner Injury Protection",
+    "coverage": "Medical expenses up to ₹2,00,000 + weekly income loss ₹1,500",
+    "eligibility": "Trips completed in the last 8 weeks",
+    "documents": ["Driver ID", "Medical bills", "Trip ID"],
+    "claim_process": "Report via Driver App → Safety → Injury Claim within 30 days.",
+    "category": "health"
+  },
+  {
+    "id": "ola-accident",
+    "platform": "Ola",
+    "name": "Driver Assurance Cover",
+    "coverage": "₹3,00,000 accidental cover during trips",
+    "eligibility": "Active driver-partners",
+    "documents": ["Ola ID", "Aadhaar", "FIR", "Hospital records"],
+    "claim_process": "Call Driver Care 080-XXXX-XXXX within 48 hours.",
+    "category": "accident"
+  }
+]

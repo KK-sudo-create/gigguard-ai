@@ -1,0 +1,26 @@
+[
+  {
+    "q": "Do platforms automatically cover me during deliveries?",
+    "a": "Most major platforms (Swiggy, Zomato, Blinkit, Rapido, Uber, Ola) provide on-duty accident cover automatically for active partners. You do not pay a premium, but you must report incidents within 24–72 hours."
+  },
+  {
+    "q": "What is PMSBY and why should I enrol?",
+    "a": "PMSBY is a government accident insurance scheme costing ₹20/year that provides ₹2,00,000 cover. It works 24×7 (not just on-duty) and is the cheapest baseline protection every gig worker should hold."
+  },
+  {
+    "q": "I don't have Aadhaar linked to my bank. Can I still claim?",
+    "a": "Aadhaar–bank linkage is mandatory for PMSBY, PMJJBY and most direct benefit transfers. Visit your bank to complete the linking before enrolling."
+  },
+  {
+    "q": "What if my platform benefit and government scheme both apply?",
+    "a": "You can claim both. They are independent covers — the platform benefit is over and above PMSBY/PMJJBY. File both claims simultaneously."
+  },
+  {
+    "q": "How is the Protection Score calculated?",
+    "a": "It is a 0–100 score weighing accident cover (20), health cover (25), emergency savings (20), dependents (15), income stability (10) and emergency fund (10). A lower score highlights which gap to close first."
+  },
+  {
+    "q": "Is my data safe?",
+    "a": "Your profile is stored locally on your device for this demo. In production, GigGuard AI will use encrypted storage with consent-based sharing only."
+  }
+]

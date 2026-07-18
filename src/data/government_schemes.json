@@ -1,0 +1,57 @@
+[
+  {
+    "id": "pmsby",
+    "name": "PM Suraksha Bima Yojana (PMSBY)",
+    "coverage": "₹2,00,000 accidental death / permanent disability, ₹1,00,000 partial disability",
+    "eligibility": "Age 18–70, savings bank account, Aadhaar linked",
+    "premium": "₹20 per year, auto-debited",
+    "documents": ["Aadhaar", "Bank Account", "Nominee details"],
+    "description": "India's flagship accident insurance for the informal workforce. Enrolment is instant via any partner bank or e-Shram portal.",
+    "apply_url": "https://www.jansuraksha.gov.in",
+    "category": "accident"
+  },
+  {
+    "id": "pmjjby",
+    "name": "PM Jeevan Jyoti Bima Yojana (PMJJBY)",
+    "coverage": "₹2,00,000 life cover (death from any cause)",
+    "eligibility": "Age 18–50, savings bank account, Aadhaar linked",
+    "premium": "₹436 per year, auto-debited",
+    "documents": ["Aadhaar", "Bank Account", "Nominee details"],
+    "description": "Term life insurance renewable annually. Cover continues up to age 55 if enrolled by 50.",
+    "apply_url": "https://www.jansuraksha.gov.in",
+    "category": "life"
+  },
+  {
+    "id": "eshram",
+    "name": "e-Shram Card",
+    "coverage": "₹2,00,000 accidental death cover + access to social security schemes",
+    "eligibility": "Unorganised worker, age 16–59, not covered under EPFO/ESIC",
+    "premium": "Free",
+    "documents": ["Aadhaar", "Bank Account", "Mobile linked to Aadhaar"],
+    "description": "Universal registration for gig & unorganised workers. Gateway to future welfare schemes under the Social Security Code.",
+    "apply_url": "https://eshram.gov.in",
+    "category": "welfare"
+  },
+  {
+    "id": "abpmjay",
+    "name": "Ayushman Bharat (PM-JAY)",
+    "coverage": "₹5,00,000/year family health insurance",
+    "eligibility": "SECC-listed families / e-Shram registered workers (state-dependent)",
+    "premium": "Free",
+    "documents": ["Aadhaar", "Ration card / e-Shram card"],
+    "description": "Cashless treatment across 27,000+ empanelled hospitals for secondary & tertiary care.",
+    "apply_url": "https://pmjay.gov.in",
+    "category": "health"
+  },
+  {
+    "id": "apy",
+    "name": "Atal Pension Yojana (APY)",
+    "coverage": "Guaranteed monthly pension ₹1,000–₹5,000 after age 60",
+    "eligibility": "Age 18–40, savings account, not an income taxpayer",
+    "premium": "₹42–₹1,454/month based on age & pension slab",
+    "documents": ["Aadhaar", "Bank Account"],
+    "description": "Government-guaranteed pension for the informal sector. Contributions are auto-debited.",
+    "apply_url": "https://www.npscra.nsdl.co.in/scheme-details.php",
+    "category": "pension"
+  }
+]

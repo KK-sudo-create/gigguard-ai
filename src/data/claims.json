@@ -1,0 +1,73 @@
+[
+  {
+    "id": "on-duty-accident",
+    "title": "On-Duty Accident Claim",
+    "trigger": "You met with an accident while on an active order / trip",
+    "documents": [
+      "Government photo ID (Aadhaar / PAN)",
+      "Platform Partner / Driver ID",
+      "FIR copy (if vehicle collision or third party involved)",
+      "Hospital first-report + discharge summary",
+      "Original bills & prescriptions",
+      "Trip / order ID at time of incident"
+    ],
+    "steps": [
+      "Ensure medical safety first — call 112 or the platform SOS button.",
+      "Inform the platform through the in-app Safety / Support flow within 24–48 hours.",
+      "File an FIR at the nearest police station if a third party is involved.",
+      "Collect all medical documents, bills and the FIR copy.",
+      "Submit the claim via the platform's insurance partner (link shared in-app).",
+      "Simultaneously file a PMSBY claim through your bank if enrolled."
+    ],
+    "timeline": "Most on-duty accident claims are settled within 15–30 working days after full documents are received.",
+    "tips": [
+      "Take photos of the scene and vehicles before moving them.",
+      "Keep a soft copy of every document in one folder on your phone.",
+      "Never sign blank claim forms."
+    ]
+  },
+  {
+    "id": "hospitalisation",
+    "title": "Hospitalisation / Illness Claim",
+    "trigger": "You were hospitalised for 24+ hours",
+    "documents": [
+      "Admission & discharge summary",
+      "Itemised hospital bill + payment receipts",
+      "Doctor's prescription and diagnostic reports",
+      "ID proof and bank passbook copy"
+    ],
+    "steps": [
+      "Notify your health insurer / Ayushman Bharat helpdesk at admission.",
+      "Use cashless facility if the hospital is empanelled.",
+      "If reimbursement, keep original bills and file within 30 days of discharge.",
+      "For platform hospicash, upload discharge summary in the Partner App."
+    ],
+    "timeline": "Cashless approval: 4–6 hours. Reimbursement: 21 days after documents received.",
+    "tips": [
+      "Confirm empanelment before admission whenever possible.",
+      "Always ask for itemised bills."
+    ]
+  },
+  {
+    "id": "family-death-claim",
+    "title": "Family / Nominee Death Claim",
+    "trigger": "Death of the enrolled worker",
+    "documents": [
+      "Death certificate",
+      "Nominee ID proof & bank details",
+      "PMJJBY / PMSBY enrolment reference",
+      "FIR & post-mortem report (for accidental death)"
+    ],
+    "steps": [
+      "Contact the bank branch where the deceased held the linked savings account.",
+      "Submit the nominee claim form with required documents.",
+      "For platform cover, contact the platform's insurance desk.",
+      "Follow up every 15 days until settlement."
+    ],
+    "timeline": "PMJJBY: 30 days from claim submission. Platform claims: 30–60 days.",
+    "tips": [
+      "Nominee should carry both original and photocopy sets.",
+      "Do not accept 'processing fees' — all claims are free."
+    ]
+  }
+]
