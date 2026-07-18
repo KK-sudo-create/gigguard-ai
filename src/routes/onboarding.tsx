@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { updateUser } from "@/lib/user-store";
-import { supabase } from "@/integrations/supabase/client";
+import { auth } from "@/lib/firebase";
 import { LogoMark } from "@/logo";
 
 export const Route = createFileRoute("/onboarding")({
@@ -38,18 +38,16 @@ function Onboarding() {
   });
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      if (!data.user) {
-        navigate({ to: "/auth" });
-        return;
-      }
-      const meta = data.user.user_metadata as { full_name?: string; name?: string };
-      setF((x) => ({
-        ...x,
-        name: meta.full_name || meta.name || data.user!.email?.split("@")[0] || "",
-      }));
-      setReady(true);
-    });
+    const user = auth.currentUser;
+    if (!user) {
+      navigate({ to: "/auth" });
+      return;
+    }
+    setF((x) => ({
+      ...x,
+      name: user.displayName || user.email?.split("@")[0] || "",
+    }));
+    setReady(true);
   }, [navigate]);
 
   if (!ready) return null;

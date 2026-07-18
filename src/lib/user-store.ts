@@ -1,7 +1,7 @@
-// GigGuard AI profile store — backed by Supabase profiles table.
-// Preserves the useUser/updateUser/setUser/getUser API used across the app.
+// GigGuard AI profile store — backed by localStorage.
+// Auth is handled by Firebase.
 import { useSyncExternalStore } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { auth, onAuthChange, signOut as firebaseSignOut } from "@/lib/firebase";
 
 export type Platform = "Swiggy" | "Zomato" | "Blinkit" | "Rapido" | "Uber" | "Ola" | "Other";
 export type Language = "English" | "Hindi" | "Tamil" | "Kannada" | "Telugu" | "Bengali";
@@ -27,93 +27,52 @@ export interface UserProfile {
   emergencyFund?: number;
   savingsGoal?: number;
   onboarded?: boolean;
-  // legacy fields (unused, kept for compatibility)
   password?: string;
   createdAt?: string;
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+const STORAGE_KEY = "gigguard_profile";
 
 const listeners = new Set<() => void>();
 let cache: UserProfile | null = null;
 let loaded = false;
 
-function fromRow(row: any): UserProfile {
-  return {
-    id: row.id,
-    email: row.email ?? "",
-    name: row.name ?? "",
-    age: row.age ?? 0,
-    phone: row.phone ?? "",
-    city: row.city ?? "",
-    platform: (row.platform as Platform) ?? "Swiggy",
-    monthlyIncome: Number(row.monthly_income ?? 0),
-    maritalStatus: row.marital_status ?? undefined,
-    dependents: row.dependents ?? 0,
-    savings: Number(row.savings ?? 0),
-    loans: Number(row.loans ?? 0),
-    hasHealthInsurance: !!row.has_health_insurance,
-    hasAccidentInsurance: !!row.has_accident_insurance,
-    workingHoursPerDay: row.working_hours_per_day ?? 8,
-    employmentType: row.employment_type ?? "full-time",
-    language: (row.language as Language) ?? "English",
-    emergencyFund: Number(row.emergency_fund ?? 0),
-    savingsGoal: Number(row.savings_goal ?? 0),
-    onboarded: !!row.onboarded,
-  };
-}
-
-function toRow(p: Partial<UserProfile>): Record<string, unknown> {
-  const r: Record<string, unknown> = {};
-  if (p.email !== undefined) r.email = p.email;
-  if (p.name !== undefined) r.name = p.name;
-  if (p.age !== undefined) r.age = p.age;
-  if (p.phone !== undefined) r.phone = p.phone;
-  if (p.city !== undefined) r.city = p.city;
-  if (p.platform !== undefined) r.platform = p.platform;
-  if (p.monthlyIncome !== undefined) r.monthly_income = p.monthlyIncome;
-  if (p.maritalStatus !== undefined) r.marital_status = p.maritalStatus;
-  if (p.dependents !== undefined) r.dependents = p.dependents;
-  if (p.savings !== undefined) r.savings = p.savings;
-  if (p.loans !== undefined) r.loans = p.loans;
-  if (p.hasHealthInsurance !== undefined) r.has_health_insurance = p.hasHealthInsurance;
-  if (p.hasAccidentInsurance !== undefined) r.has_accident_insurance = p.hasAccidentInsurance;
-  if (p.workingHoursPerDay !== undefined) r.working_hours_per_day = p.workingHoursPerDay;
-  if (p.employmentType !== undefined) r.employment_type = p.employmentType;
-  if (p.language !== undefined) r.language = p.language;
-  if (p.emergencyFund !== undefined) r.emergency_fund = p.emergencyFund;
-  if (p.savingsGoal !== undefined) r.savings_goal = p.savingsGoal;
-  if (p.onboarded !== undefined) r.onboarded = p.onboarded;
-  return r;
-}
-
 function emit() {
   listeners.forEach((l) => l());
 }
 
+function readFromStorage(uid: string): UserProfile | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(`${STORAGE_KEY}_${uid}`);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return null;
+}
+
+function writeToStorage(profile: UserProfile) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(`${STORAGE_KEY}_${profile.id}`, JSON.stringify(profile));
+  } catch {}
+}
+
+function removeFromStorage(uid: string) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(`${STORAGE_KEY}_${uid}`);
+  } catch {}
+}
+
 export async function loadProfile(): Promise<UserProfile | null> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = auth.currentUser;
   if (!user) {
     cache = null;
     loaded = true;
     emit();
     return null;
   }
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .maybeSingle();
-  if (error) {
-    console.error("loadProfile", error);
-    cache = null;
-    loaded = true;
-    emit();
-    return null;
-  }
-  cache = data ? fromRow(data) : null;
+  cache = readFromStorage(user.uid);
   loaded = true;
   emit();
   return cache;
@@ -129,35 +88,43 @@ export function isProfileLoaded(): boolean {
 
 export async function setUser(u: UserProfile | null): Promise<void> {
   if (u === null) {
-    await supabase.auth.signOut();
+    const user = auth.currentUser;
+    if (user) removeFromStorage(user.uid);
+    await firebaseSignOut();
     cache = null;
     emit();
     return;
   }
-  const payload = { id: u.id, ...toRow(u) } as any;
-  const { error } = await supabase.from("profiles").upsert(payload);
-  if (error) console.error("setUser upsert", error);
+  writeToStorage(u);
   cache = u;
   emit();
 }
 
 export async function updateUser(patch: Partial<UserProfile>): Promise<void> {
-  const patchRow = toRow(patch) as any;
+  const user = auth.currentUser;
   if (!cache) {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
     if (!user) return;
-    const { error } = await supabase.from("profiles").update(patchRow).eq("id", user.id);
-    if (error) console.error("updateUser", error);
-    await loadProfile();
+    // No existing profile — create one with the patch
+    const newProfile: UserProfile = {
+      id: user.uid,
+      email: user.email || "",
+      name: user.displayName || "",
+      age: 0,
+      phone: "",
+      city: "",
+      platform: "Swiggy",
+      monthlyIncome: 0,
+      ...patch,
+    };
+    writeToStorage(newProfile);
+    cache = newProfile;
+    emit();
     return;
   }
   const next = { ...cache, ...patch };
   cache = next;
+  writeToStorage(next);
   emit();
-  const { error } = await supabase.from("profiles").update(patchRow).eq("id", cache.id);
-  if (error) console.error("updateUser", error);
 }
 
 export function useUser(): UserProfile | null {
@@ -171,17 +138,15 @@ export function useUser(): UserProfile | null {
   );
 }
 
-// Wire up auth change subscription — reload profile on sign-in/out.
+// Wire up Firebase auth state listener — reload profile on sign-in/out.
 if (typeof window !== "undefined") {
-  supabase.auth.onAuthStateChange((event) => {
-    if (event === "SIGNED_IN" || event === "USER_UPDATED" || event === "INITIAL_SESSION") {
+  onAuthChange((user) => {
+    if (user) {
       void loadProfile();
-    } else if (event === "SIGNED_OUT") {
+    } else {
       cache = null;
       loaded = true;
       emit();
     }
   });
-  // Initial load
-  void loadProfile();
 }

@@ -17,8 +17,8 @@ import {
   ClipboardList,
   Wand2,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { useUser, loadProfile, isProfileLoaded, getUser, setUser } from "@/lib/user-store";
+import { auth, onAuthChange, signOut as firebaseSignOut } from "@/lib/firebase";
+import { useUser, loadProfile, setUser, getUser } from "@/lib/user-store";
 import { cn } from "@/lib/utils";
 import { Logo, LogoMark } from "@/logo";
 import { LanguageSwitcher } from "@/language-switcher";
@@ -44,26 +44,39 @@ export function AppShell() {
   const navigate = useNavigate();
   const user = useUser();
   const t = useT();
-  const [checked, setChecked] = useState(false);
+  // If profile is already cached and onboarded, skip the loading state
+  const [checked, setChecked] = useState(() => {
+    const cached = getUser();
+    return !!(cached && cached.onboarded);
+  });
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // Auth + onboarding guard
   useEffect(() => {
     let ok = true;
 
-    supabase.auth.getUser().then(async ({ data }) => {
+    const unsubscribe = onAuthChange(async (firebaseUser) => {
       if (!ok) return;
-      if (!data.user) {
+      if (!firebaseUser) {
         navigate({ to: "/auth" });
         return;
       }
-      if (!isProfileLoaded()) await loadProfile();
-      const u = getUser();
-      if (u && !u.onboarded) navigate({ to: "/onboarding" });
+      const profile = await loadProfile();
+      if (!ok) return;
+      if (!profile) {
+        navigate({ to: "/onboarding" });
+        return;
+      }
+      if (!profile.onboarded) {
+        navigate({ to: "/onboarding" });
+        return;
+      }
       setChecked(true);
     });
+
     return () => {
       ok = false;
+      unsubscribe();
     };
   }, [navigate]);
 
@@ -73,7 +86,7 @@ export function AppShell() {
 
   if (!checked || !user) {
     return (
-      <div className="min-h-screen grid place-items-center gradient-canvas">
+      <div className="min-h-screen grid place-items-center gradient-canvas" suppressHydrationWarning>
         <div className="flex flex-col items-center gap-3">
           <LogoMark size={48} />
           <div className="text-sm text-muted-foreground">Loading your protection…</div>
@@ -84,7 +97,7 @@ export function AppShell() {
 
   async function signOut() {
     await setUser(null);
-    await supabase.auth.signOut();
+    await firebaseSignOut();
     navigate({ to: "/" });
   }
 

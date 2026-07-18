@@ -1,8 +1,13 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Mail, Lock, ArrowRight } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { loadProfile } from "@/lib/user-store";
+import {
+  signInWithGoogle,
+  signInWithEmail,
+  signUpWithEmail,
+  onAuthChange,
+} from "@/lib/firebase";
+import { loadProfile, getUser } from "@/lib/user-store";
 import { Logo } from "@/logo";
 
 export const Route = createFileRoute("/auth")({
@@ -23,28 +28,24 @@ function AuthPage() {
   useEffect(() => {
     let ok = true;
 
-    async function finishPendingOAuth() {
-      const url = new URL(window.location.href);
-      const code = url.searchParams.get("code");
-
-      if (code) {
-        const { error } = await supabase.auth.exchangeCodeForSession(code);
-        if (error) {
-          setError(error.message);
-          return;
+    const unsubscribe = onAuthChange(async (user) => {
+      if (!ok) return;
+      if (user) {
+        // User is signed in — check if they have a profile
+        const profile = await loadProfile();
+        if (ok) {
+          if (profile && profile.onboarded) {
+            navigate({ to: "/app/dashboard" });
+          } else {
+            navigate({ to: "/onboarding" });
+          }
         }
-
-        window.history.replaceState({}, document.title, window.location.pathname);
       }
-
-      const { data } = await supabase.auth.getUser();
-      if (ok && data.user) navigate({ to: "/app/dashboard" });
-    }
-
-    finishPendingOAuth();
+    });
 
     return () => {
       ok = false;
+      unsubscribe();
     };
   }, [navigate]);
 
@@ -54,24 +55,14 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: window.location.origin + "/app/dashboard",
-            data: { full_name: name },
-          },
-        });
-        if (error) throw error;
-        navigate({ to: "/onboarding" });
+        await signUpWithEmail(email, password, name);
+        // onAuthChange listener will navigate to onboarding (no profile yet)
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        navigate({ to: "/app/dashboard" });
+        await signInWithEmail(email, password);
+        // onAuthChange listener will navigate based on profile status
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
-    } finally {
       setBusy(false);
     }
   }
@@ -79,21 +70,11 @@ function AuthPage() {
   async function google() {
     setError(null);
     setBusy(true);
-
-    const isLocalhost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-    const redirectTo = isLocalhost
-      ? `http://localhost:${window.location.port || "8080"}/auth`
-      : window.location.origin + "/auth";
-
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo,
-      },
-    });
-
-    if (error) {
-      setError(error.message ?? "Google sign-in failed.");
+    try {
+      await signInWithGoogle();
+      // onAuthChange listener above will handle navigation
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Google sign-in failed.");
       setBusy(false);
     }
   }
